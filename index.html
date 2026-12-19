@@ -510,7 +510,7 @@ const PARAM_DEF = {
 };
 
 // ---------- stato ----------
-const S = { prod: 'PR', page: 'lavaggi', user: null };
+const S = { prod: 'PR', page: 'lavorazioni', user: null };
 const PAR = { PR: { ...PARAM_DEF.PR }, GP: { ...PARAM_DEF.GP } };
 const CODICI = { PR: {}, GP: {} };                // matricola → codice
 const IMP = {};                                  // altre impostazioni (chiave → valore)
@@ -2678,12 +2678,9 @@ const MENU = () => {
   const pr = S.prod === 'PR';
   return [
     { t: 'Inserimento' },
-    { id: 'lavaggi', n: 'Lavaggi', f: () => pgGiorno('lavaggi') },
     { id: 'lavorazioni', n: 'Lavorazioni', f: () => pgGiorno('lavorazioni') },
     { t: 'Stampe e controlli' },
     { id: 'polpa', n: 'Polpa', f: pgPolpa },
-    { id: 'as400', n: pr ? 'Stampa registrazione AS400' : 'Registrazione AS400', f: () => window.pgAS400 ? pgAS400() : pgPresto() },
-    { id: 'totale', n: 'Totale lavaggi', f: pgTotaleLavaggi },
     pr ? { id: 'ocq', n: 'Invio OCQ mensile', f: () => window.pgOCQ ? pgOCQ() : pgPresto() } : null,
     pr ? { id: 'carpi', n: 'Rintracciabilità Carpi', f: () => window.pgCarpi ? pgCarpi() : pgPresto() } : null,
     !pr ? { id: 'consorzio', n: 'Scheda consorzio', f: () => window.pgConsorzio ? pgConsorzio() : pgPresto() } : null,
@@ -2714,7 +2711,7 @@ async function cambiaProdotto(p) {
   if (CUR.dirty && (S.page === 'lavaggi' || S.page === 'lavorazioni')) { const r = await chiediSalvataggio(); if (r === 'annulla') return; }
   S.prod = p; try { localStorage.setItem('dc_prod', p); } catch (e) { }
   CUR.tipo = null; CUR.dirty = false;
-  if (!MENU().find(x => x.id === S.page)) S.page = 'lavaggi';
+  if (!MENU().find(x => x.id === S.page)) S.page = 'lavorazioni';
   await vai(S.page);
 }
 async function caricaBase() {
@@ -2729,7 +2726,7 @@ async function avviaApp() {
   S.prod = 'GP';          // CEREA: si lavora solo Grana Padano
   try { await caricaBase(); } catch (e) { toast('Lettura dati non riuscita: ' + (e.message || e), true); }
   const p = (() => { try { return sessionStorage.getItem('dc_page'); } catch (e) { return null; } })();
-  S.page = MENU().find(x => x.id === p) ? p : 'lavaggi';
+  S.page = MENU().find(x => x.id === p) ? p : 'lavorazioni';
   await vai(S.page);
 }
 (function () { const m = (location.search.match(/[?&]menu=(alto|basso|lato)/) || [])[1] || 'lato'; if (m === 'lato') return; document.body.classList.add('menu-' + m);      // predefinito: barra laterale; ?menu=alto o ?menu=basso per le altre due
